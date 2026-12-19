@@ -15,7 +15,8 @@ code = read(SOURCE, String)
 
 for (view, name) in (("front", "vertical_sand_mill_front.png"),
                      ("iso", "vertical_sand_mill_iso.png"),
-                     ("right", "vertical_sand_mill_right.png"))
+                     ("right", "vertical_sand_mill_right.png"),
+                     ("back", "vertical_sand_mill_back.png"))
     path = joinpath(HERE, name)
     eval_pipe(code; scene=true, render=path, view=view, size=1024)
     println("rendered: ", path)
