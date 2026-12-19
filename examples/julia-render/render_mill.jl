@@ -1,17 +1,27 @@
-# Render the vertical sand mill scene through the Julia binding.
+# Render the vertical sand mill through the Julia binding: front + isometric PNGs
+# and a real 3D export (GLB, plus OBJ as a text fallback).
 #
 #   SCULTA_BIN=target/release/sculta julia --project=julia examples/julia-render/render_mill.jl
 #
-# Multi-part scenes need `eval_pipe(...; scene=true, render=...)`; `render_png`
-# has no `scene` keyword and only renders single-part scripts.
+# Multi-part scenes need `eval_pipe(...; scene=true, ...)`; `render_png` has no
+# `scene` keyword and only renders single-part scripts.
 
 using Sculta
 
 const HERE = @__DIR__
 const SOURCE = joinpath(HERE, "vertical_sand_mill.sculta")
-const PNG = joinpath(HERE, "vertical_sand_mill.png")
 
 code = read(SOURCE, String)
-observation = eval_pipe(code; scene=true, render=PNG, view="front", size=1024)
-print(observation)
-println("rendered: ", PNG)
+
+for (view, name) in (("front", "vertical_sand_mill_front.png"),
+                     ("iso", "vertical_sand_mill_iso.png"))
+    path = joinpath(HERE, name)
+    eval_pipe(code; scene=true, render=path, view=view, size=1024)
+    println("rendered: ", path)
+end
+
+for name in ("vertical_sand_mill.glb", "vertical_sand_mill.obj")
+    path = joinpath(HERE, name)
+    eval_pipe(code; scene=true, out=path)
+    println("exported: ", path)
+end
