@@ -14,7 +14,8 @@ const SOURCE = joinpath(HERE, "vertical_sand_mill.sculta")
 code = read(SOURCE, String)
 
 for (view, name) in (("front", "vertical_sand_mill_front.png"),
-                     ("iso", "vertical_sand_mill_iso.png"))
+                     ("iso", "vertical_sand_mill_iso.png"),
+                     ("right", "vertical_sand_mill_right.png"))
     path = joinpath(HERE, name)
     eval_pipe(code; scene=true, render=path, view=view, size=1024)
     println("rendered: ", path)
@@ -25,3 +26,9 @@ for name in ("vertical_sand_mill.glb", "vertical_sand_mill.obj")
     eval_pipe(code; scene=true, out=path)
     println("exported: ", path)
 end
+
+# cutaway detail of the water stub (open bore visible)
+detail = read(joinpath(HERE, "water_stub_section.sculta"), String)
+detail_png = joinpath(HERE, "water_stub_section.png")
+eval_pipe(detail; render=detail_png, view="iso", size=900)
+println("rendered: ", detail_png)
