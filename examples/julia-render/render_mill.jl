@@ -33,3 +33,9 @@ detail = read(joinpath(HERE, "water_stub_section.sculta"), String)
 detail_png = joinpath(HERE, "water_stub_section.png")
 eval_pipe(detail; render=detail_png, view="iso", size=900)
 println("rendered: ", detail_png)
+
+# spindle + laminations on their own, whole shaft in frame
+shaft = read(joinpath(HERE, "shaft_discs.sculta"), String)
+shaft_png = joinpath(HERE, "shaft_discs.png")
+eval_pipe(shaft; scene=true, render=shaft_png, view="front", size=900)
+println("rendered: ", shaft_png)
