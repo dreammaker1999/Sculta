@@ -1,6 +1,7 @@
 # Vertical laboratory sand mill (立式砂磨机), modelled from the 1688 reference
 # photos of item 570664760373 (CHILE lab nano sand mill): square stainless base,
-# vertical grinding chamber with a flat bottom, top clamp plate, splined coupling,
+# hollow flat-bottomed grinding chamber (cylindrical cavity, 12 mm wall) with
+# left/right water inlet and outlet stubs, top clamp plate, splined coupling,
 # TEFC motor on a column bracket, control switch box, recirculation pipe and
 # power cable. Units: metres, Z up, front = -Y.
 
@@ -13,8 +14,9 @@ feet = cyl(0.012, 0.014, segs=24,
                (0.140, -0.110, 0.000), (-0.140, -0.110, 0.000)])
   | mat("black_plastic", color=(0.05, 0.05, 0.06), metallic=0.15, roughness=0.58)
 
-# ---------- grinding chamber (flat-bottomed cylinder) ----------
+# ---------- grinding chamber (hollow, flat-bottomed cup) ----------
 chamber = cyl(0.078, 0.280, z0=0.030, segs=72)
+  | cut(cyl(0.066, 0.290, z0=0.040, segs=72))
   | move(-0.035, -0.030, 0)
   | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
 
@@ -26,14 +28,14 @@ knobs = cyl(0.011, 0.045, axis=x, segs=24,
             at=[(-0.156, -0.030, 0.318), (0.086, -0.030, 0.318)])
   | mat("black_plastic", color=(0.05, 0.05, 0.06), metallic=0.15, roughness=0.58)
 
-# side-outlet ball valve near the flat bottom (blue lever, as in the photos)
-valve = cyl(0.026, 0.048, axis=y, segs=32)
-  | move(-0.035, -0.095, 0.070)
+# left/right water connection stubs (inlet low, outlet high)
+water_in = pipe(0.022, 0.014, 0.055, axis=x, at=(-0.125, -0.030, 0.105), segs=32)
+  | add(cyl(0.028, 0.008, axis=x, segs=32), at=(-0.157, -0.030, 0.105))
   | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
 
-lever = box(0.078, 0.012, 0.010)
-  | move(-0.035, -0.132, 0.070)
-  | mat("blue_paint", color=(0.09, 0.33, 0.68), metallic=0.35, roughness=0.36)
+water_out = pipe(0.022, 0.014, 0.055, axis=x, at=(0.055, -0.030, 0.225), segs=32)
+  | add(cyl(0.028, 0.008, axis=x, segs=32), at=(0.087, -0.030, 0.225))
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
 
 # ---------- drive train ----------
 shaft = cyl(0.011, 0.092, z0=0.326, segs=32)
