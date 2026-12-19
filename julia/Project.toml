@@ -1,0 +1,17 @@
+name = "Sculta"
+uuid = "d76f5c41-d411-4d61-9637-ba40e8e57b7a"
+authors = ["Sculta contributors"]
+version = "0.4.7"
+
+[deps]
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+
+[compat]
+JSON = "0.21, 1"
+julia = "1.6"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

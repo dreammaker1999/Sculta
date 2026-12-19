@@ -1,0 +1,8 @@
+# Cutaway detail of the water stub: the front half is removed along the tube axis
+# so the Ø14 bore and the Ø22 outer wall are visible in the render.
+# This is an illustration sheet only; the 21-part machine itself stays closed.
+
+stub = pipe(0.011, 0.007, 0.050, axis=x, at=(0.000, 0.000, 0.000), segs=48)
+  | add(pipe(0.014, 0.011, 0.006, axis=x, segs=48), at=(0.028, 0.000, 0.000))
+  | cut(box(0.200, 0.100, 0.100, at=(0.000, -0.050, 0.000)))
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)

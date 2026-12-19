@@ -1,0 +1,15 @@
+# Standalone study of the spindle and lamination stack: shaft only, no housing,
+# no motor, no plate. Kept at the same coordinates as the full mill.
+# Shaft runs z=145..418 (273 mm); bare shaft is the upper 1/5 (54.6 mm).
+# Six Ø100 laminations are spread evenly over the lower 4/5 (z 145..363.4),
+# first one flush with the far (bottom) end.
+# Units: metres, Z up.
+
+shaft = cyl(0.011, 0.273, z0=0.145, segs=48)
+  | move(-0.035, -0.030, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+discs = cyl(0.050, 0.006, segs=48)
+  | array(6, step=(0, 0, 0.04248))
+  | move(-0.035, -0.030, 0.145)
+  | mat("polished_steel", color=(0.84, 0.85, 0.87), metallic=0.92, roughness=0.14)

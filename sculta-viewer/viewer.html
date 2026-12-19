@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>立式砂磨机 · Sculta GLB 预览</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9ebee; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; left: 16px; bottom: 16px; padding: 10px 14px;
+    font: 13px/1.55 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #3a3f45; background: rgba(255,255,255,0.82); backdrop-filter: blur(6px);
+    border: 1px solid rgba(0,0,0,0.07); border-radius: 10px; pointer-events: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  #hud b { color: #1f2326; }
+  #hud kbd {
+    display: inline-block; padding: 1px 5px; margin: 0 1px; border-radius: 4px;
+    border: 1px solid #c9cdd2; background: #fff; font: 11px/1.4 ui-monospace, monospace;
+  }
+  #status {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", sans-serif; color: #5a6068;
+    background: #e9ebee; transition: opacity .35s ease; z-index: 5;
+  }
+  #status.hidden { opacity: 0; pointer-events: none; }
+  #status.error { color: #a02020; }
+</style>
+</head>
+<body>
+<div id="status">正在加载模型…</div>
+<div id="hud"><b>立式砂磨机</b> · Sculta GLB<br>
+  <kbd>左键拖动</kbd> 旋转 · <kbd>滚轮</kbd> 缩放 · <kbd>右键拖动</kbd> 平移</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/jsm/environments/RoomEnvironment.js';
+
+const statusEl = document.getElementById('status');
+const fail = (msg) => { statusEl.textContent = msg; statusEl.classList.add('error'); };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9ebee);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.01, 100);
+
+// Neutral studio reflections for the stainless / painted PBR materials.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb9bfc6, 0.75);
+scene.add(hemi);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.0);
+key.position.set(0.9, 1.6, 1.1);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0006;
+key.shadow.normalBias = 0.002;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+fill.position.set(-1.4, 0.9, -0.8);
+scene.add(fill);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.screenSpacePanning = true;
+controls.minDistance = 0.15;
+controls.maxDistance = 8;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+// Soft contact shadow plane.
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshStandardMaterial({ color: 0xdfe2e6, roughness: 0.95, metalness: 0.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -0.001;
+ground.receiveShadow = true;
+scene.add(ground);
+scene.fog = new THREE.Fog(0xe9ebee, 3.5, 18);
+
+new GLTFLoader().load(
+  './vertical_sand_mill.glb',
+  (gltf) => {
+    const model = gltf.scene;
+    model.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) if (m) m.envMapIntensity = 0.5;
+      }
+    });
+    scene.add(model);
+
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const radius = Math.max(size.x, size.y, size.z) * 0.5;
+
+    ground.position.y = box.min.y - 0.001;
+
+    const dist = radius / Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * 1.28;
+    const dir = new THREE.Vector3(1, 0.62, 1).normalize();
+    camera.position.copy(center).addScaledVector(dir, dist);
+    camera.near = Math.max(0.005, dist / 100);
+    camera.far = dist * 20;
+    camera.updateProjectionMatrix();
+
+    controls.target.copy(center);
+    controls.update();
+
+    key.target.position.copy(center);
+    scene.add(key.target);
+    key.position.copy(center).add(new THREE.Vector3(radius * 1.6, radius * 2.2, radius * 1.5));
+    const sc = key.shadow.camera;
+    sc.left = -radius * 1.8; sc.right = radius * 1.8;
+    sc.top = radius * 1.8; sc.bottom = -radius * 1.8;
+    sc.near = 0.01; sc.far = radius * 10;
+    sc.updateProjectionMatrix();
+
+    statusEl.classList.add('hidden');
+    window.__viewerReady = true;
+  },
+  (evt) => {
+    if (evt.total) statusEl.textContent = `正在加载模型… ${Math.round(evt.loaded / evt.total * 100)}%`;
+  },
+  (err) => {
+    console.error(err);
+    fail('模型加载失败：' + (err && err.message ? err.message : err));
+  }
+);
+
+addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

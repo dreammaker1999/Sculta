@@ -1,0 +1,130 @@
+# Vertical laboratory sand mill (立式砂磨机), modelled from the 1688 reference
+# photos of item 570664760373 (CHILE lab nano sand mill): square stainless base,
+# hollow flat-bottomed grinding chamber (cylindrical cavity, 12 mm wall) with
+# left/right water stubs, top clamp plate, splined coupling, TEFC motor on a
+# centre column bracket, control switch box, recirculation pipe and power cable.
+# Units: metres, Z up, front = -Y.
+
+# ---------- base ----------
+base = box(0.340, 0.280, 0.016, z0=0.014)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+feet = cyl(0.012, 0.014, segs=24,
+           at=[(0.140, 0.110, 0.000), (-0.140, 0.110, 0.000),
+               (0.140, -0.110, 0.000), (-0.140, -0.110, 0.000)])
+  | mat("black_plastic", color=(0.05, 0.05, 0.06), metallic=0.15, roughness=0.58)
+
+# ---------- grinding chamber (hollow, flat-bottomed cup) ----------
+chamber = cyl(0.078, 0.280, z0=0.030, segs=72)
+  | cut(cyl(0.066, 0.290, z0=0.040, segs=72))
+  | move(-0.035, -0.030, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# one long plate bridging chamber and column, with a clearance hole for each
+# big hole Ø160 over the Ø156 shell, small hole Ø52 over the Ø48 column
+top_plate = box(0.188, 0.267, 0.016, z0=0.310)
+  | cut(cyl(0.080, 0.040, z0=0.300, segs=72, at=(0.000, -0.0395, 0)))
+  | cut(cyl(0.026, 0.040, z0=0.300, segs=48, at=(0.035, 0.0955, 0)))
+  | move(-0.035, 0.0095, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# locking knobs: one tightens the plate onto the chamber, one onto the column
+knobs = cyl(0.009, 0.034, axis=x, segs=24, at=(-0.1270, -0.030, 0.318))
+  | add(cyl(0.009, 0.030, axis=y, segs=24, at=(0.000, 0.144, 0.318)))
+  | mat("black_plastic", color=(0.05, 0.05, 0.06), metallic=0.15, roughness=0.58)
+
+# left/right water stubs: open-ended tubes (Ø22 outer / Ø14 bore) with a ring collar
+water_in = pipe(0.011, 0.007, 0.050, axis=x, at=(-0.125, -0.030, 0.105), segs=32)
+  | add(pipe(0.014, 0.011, 0.006, axis=x, segs=32), at=(-0.153, -0.030, 0.105))
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+water_out = pipe(0.011, 0.007, 0.050, axis=x, at=(0.055, -0.030, 0.225), segs=32)
+  | add(pipe(0.014, 0.011, 0.006, axis=x, segs=32), at=(0.083, -0.030, 0.225))
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# ---------- drive train ----------
+# main shaft: top still meets the coupling/motor at z=418, bottom shortened
+# to z=145 (273 mm long) so it stops well short of the cavity floor
+shaft = cyl(0.011, 0.273, z0=0.145, segs=32)
+  | move(-0.035, -0.030, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# laminations: 6 discs spread evenly over the lower 4/5 of the shaft
+# (bare shaft = 1/5 = 54.6 mm at the motor end). Pitch 42.48 mm: first disc
+# flush with the far (bottom) end at z=145, last one ends at z=363.4.
+# Ø100 leaves 16 mm to the Ø132 cavity wall and clears the Ø160 plate hole.
+discs = cyl(0.050, 0.006, segs=48)
+  | array(6, step=(0, 0, 0.04248))
+  | move(-0.035, -0.030, 0.145)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# ---------- motor ----------
+motor = cyl(0.078, 0.245, z0=0.420, segs=64)
+  | add(cyl(0.083, 0.014, z0=0.665, segs=64))
+  | add(cyl(0.083, 0.014, z0=0.406, segs=64))
+  | move(-0.035, -0.030, 0)
+  | mat("motor_grey", color=(0.58, 0.59, 0.61), metallic=0.30, roughness=0.48)
+
+terminal = box(0.052, 0.040, 0.070, z0=0.510)
+  | move(-0.035, -0.100, 0)
+  | mat("motor_grey", color=(0.58, 0.59, 0.61), metallic=0.30, roughness=0.48)
+
+# ---------- motor mounting: welded pad + two-piece clamp on the column ----------
+# square pad welded on the motor shell, four corner screw holes
+motor_pad = box(0.070, 0.021, 0.070, z0=0.510)
+  | cut(cyl(0.003, 0.030, axis=y, segs=24,
+            at=[(0.024, 0.000, 0.521), (-0.024, 0.000, 0.521),
+                (0.024, 0.000, 0.569), (-0.024, 0.000, 0.569)]))
+  | move(-0.035, 0.0505, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# two bridge halves clamped round the column, arched bite on the column side
+clamp_front = box(0.110, 0.030, 0.130, z0=0.480, at=(0.000, 0.076, 0))
+  | cut(cyl(0.026, 0.220, z0=0.460, segs=64, at=(0.000, 0.105, 0)))
+  | mat("blue_paint", color=(0.09, 0.33, 0.68), metallic=0.35, roughness=0.36)
+
+clamp_rear = box(0.110, 0.030, 0.130, z0=0.480, at=(0.000, 0.134, 0))
+  | cut(cyl(0.026, 0.220, z0=0.460, segs=64, at=(0.000, 0.105, 0)))
+  | mat("blue_paint", color=(0.09, 0.33, 0.68), metallic=0.35, roughness=0.36)
+
+# left/right through bolts + centre set screw pressing on the column
+clamp_bolts = cyl(0.0045, 0.091, axis=y, segs=24, at=(0.048, 0.1065, 0.545))
+  | add(cyl(0.0045, 0.091, axis=y, segs=24, at=(-0.048, 0.1065, 0.545)))
+  | add(cyl(0.008, 0.010, axis=y, segs=24, at=(0.048, 0.1545, 0.545)))
+  | add(cyl(0.008, 0.010, axis=y, segs=24, at=(-0.048, 0.1545, 0.545)))
+  | add(cyl(0.0045, 0.024, axis=y, segs=24, at=(0.015, 0.073, 0.545)))
+  | add(cyl(0.008, 0.008, axis=y, segs=24, at=(0.015, 0.057, 0.545)))
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+# ---------- column (centred on the machine) ----------
+column = cyl(0.024, 0.700, z0=0.020, segs=48)
+  | move(0.000, 0.105, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+collar = pipe(0.033, 0.024, 0.036, z0=0.678, segs=48)
+  | move(0.000, 0.105, 0)
+  | mat("polished_steel", color=(0.86, 0.87, 0.89), metallic=0.90, roughness=0.18)
+
+collar_knob = cyl(0.009, 0.050, axis=x, segs=24)
+  | move(0.050, 0.105, 0.696)
+  | mat("black_plastic", color=(0.05, 0.05, 0.06), metallic=0.15, roughness=0.58)
+
+# ---------- control box ----------
+control = box(0.090, 0.055, 0.130, z0=0.490)
+  | bevel(vertical, 0.008, segs=2)
+  | move(0.100, 0.075, 0)
+  | mat("white_plastic", color=(0.90, 0.90, 0.88), metallic=0.0, roughness=0.42)
+
+btn_on = cyl(0.008, 0.014, axis=y, segs=24)
+  | move(0.075, 0.041, 0.585)
+  | mat("green", color=(0.10, 0.55, 0.20), metallic=0.0, roughness=0.35)
+
+btn_off = cyl(0.008, 0.014, axis=y, segs=24)
+  | move(0.119, 0.041, 0.585)
+  | mat("red", color=(0.70, 0.09, 0.08), metallic=0.0, roughness=0.35)
+
+# ---------- power cable ----------
+cable = tube([(0.100, 0.075, 0.490), (0.115, 0.020, 0.400),
+              (0.155, -0.035, 0.230), (0.160, -0.065, 0.110),
+              (0.145, -0.085, 0.050), (0.130, -0.090, 0.030)], r=0.0025)
+  | mat("black_plastic", color=(0.05, 0.05, 0.06), metallic=0.15, roughness=0.58)
